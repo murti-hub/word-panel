@@ -6,7 +6,7 @@
 <title>Alev</title>
 <script>
 /* Word paneli eski sürümü önbellekte tutmasın: sürüm farklıysa yeni adresle yeniden yükle */
-var ALEV_VER="74",ALEV_OFF=false;
+var ALEV_VER="75",ALEV_OFF=false;
 (function(){try{fetch("version.txt?t="+Date.now(),{cache:"no-store"}).then(function(r){return r.ok?r.text():"";}).then(function(v){v=String(v||"").trim();
   if(v&&v!==ALEV_VER&&String(location.search).indexOf("v="+encodeURIComponent(v))<0){location.replace(location.pathname+"?v="+encodeURIComponent(v)+"&t="+Date.now());}}).catch(function(){});}catch(e){}})();
 </script>
@@ -495,7 +495,7 @@ var TMEM=new Map();
 function taraHepsi(qs,hay){if(!qs.length)return false;for(var i=0;i<qs.length;i++){var ok=false,q=qs[i],m=TMEM.get(q);if(!m){if(TMEM.size>40)TMEM.clear();m=new Map();TMEM.set(q,m);}for(var j=0;j<hay.length;j++){var t=hay[j],v=m.get(t);if(v===undefined){v=taraUyar(q,t);m.set(t,v);}if(v){ok=true;break;}}if(!ok)return false;}return true;}
 function taraSorgu(s){var w=taraKelimeler(s).filter(function(x){return x.length>2;});return w.length?w:taraKelimeler(s);}
 var BHAY=new WeakMap();
-function bDirty(){BHAY=new WeakMap();KNM=new WeakMap();bWarm();}
+function bDirty(){BHAY=new WeakMap();KNM=new WeakMap();NCA=null;bWarm();}
 /* arama dizinini boş zamanda parça parça hazırla; ilk harfte beklenmesin */
 var BWT=null;function bWarm(){clearTimeout(BWT);if(!B||!B.list)return;var L=B.list,i=0;(function step(){var t=Date.now();while(i<L.length&&Date.now()-t<12)bHay(L[i++]);if(i<L.length)BWT=setTimeout(step,20);})();}
 function uniq(a){return Array.from(new Set(a));}
@@ -767,7 +767,7 @@ var G=(function(){
   var busyAt=0;
   function sync(force){if(busy&&Date.now()-busyAt>45000)busy=false;if(!ok()||busy)return;busyAt=Date.now();if(!force&&Date.now()-lastAt<60000)return;busy=true;lastAt=Date.now();status="☁ Drive'dan kontrol ediliyor…";gbar();
     var ym=function(k){var d=new Date();d.setDate(1);d.setMonth(d.getMonth()-k);return "baglam-zotero-"+d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+".json";};
-    var names=["alev-baglam.json","alev-agac.json","alev-havuz.json",ym(1),ym(0),"alev-baglam-ek.json","alev-baglam-ek2.json","alev-baglam-ek3.json","alev-basla.json"],got=0,rep=[];if(force)seen={};
+    var names=["alev-baglam.json","alev-agac.json","alev-havuz.json",ym(1),ym(0),"alev-baglam-ek.json","alev-baglam-ek2.json","alev-baglam-ek3.json","alev-baglam-ek4.json","alev-baglam-ek5.json","alev-baglam-ek6.json","alev-basla.json"],got=0,rep=[];if(force)seen={};
     var hm=function(t){return t?new Date(t).toLocaleTimeString("tr-TR",{hour:"2-digit",minute:"2-digit"}):"?";},lab={"alev-baglam.json":"Bağlam","alev-agac.json":"Ağaç","alev-havuz.json":"Havuz"};
     function rerender(){if(got){if(UI.v==="baglam")renderB();if(UI.v==="dal")renderD();if(UI.v==="havuz")renderH();}}
     Promise.all(names.map(function(n){return pull(n).then(function(o){if(/^baglam-zotero/.test(n)){if(o&&o!=="same"&&takeZ(o))got++;return;}if(n==="alev-basla.json"){if(o&&o!=="same"&&takeBX(o)&&(UI.v==="bs"||UI.v==="tp"))(UI.v==="bs"?renderBS:renderTP)();return;}if(/^alev-baglam-ek/.test(n)){if(o&&o!=="same"&&o.info){EK=Object.assign(EK||{},o.info);keep(KEK,EK);applyEk();got++;}return;}if(o===null)rep.push(lab[n]+" yok");else if(o==="same")rep.push(lab[n]+" "+hm(seenAt[n]));else if(take(o,"drive")){got++;rep.push(lab[n]+" "+hm(seenAt[n]));}else rep.push(lab[n]+" okunamadı");},function(e){rep.push(lab[n]+" hata "+(e&&e.code||""));if(e&&(e.code===401||e.code==="net"))throw e;});}))
@@ -816,7 +816,12 @@ var NIY=[["orn",/örne[kğ]|exempl|somutla|katılımcı alıntı/],["bos",/boşl
 ["bag",/geçiş|ekleme|sırala|signpost|roadmap|yol haritası|yapısını duyur|bağla|addition|odağı değiştir|metin içi/],
 ["ac",/amac|amaç|purpose|bağlam|arka plan|tarihsel|konunun önem|güncel|konuyu|zaman|odağı/],["iddia",/iddia|vurgu|emphas|önem|dikkat çek|argüman|claim|konum|merkez|tez/]];
 var NKAT={"Çerçeveleme ve vurgu":"iddia","Bağlaç ve geçiş":"bag","Neden ve sonuç":"iliski","Karşılaştırma ve karşıtlık":"iliski","Raporlama ve atıf":"lit","Temkin (hedging)":"yum","Amaç, boşluk ve katkı":"ac","İsimleştirme ve eşdizim":"tan","Sınırlılık ve öneri":"top","Yöntem dili":"bulgu"};
-function niyet(x){var mv=String(x.move||"").toLocaleLowerCase("tr"),ro=(x.roles||[]).join(" | ").toLocaleLowerCase("tr"),b="",bs=0;
+/* Açıklaması henüz gelmemiş ifadeler İngilizcesine bakılarak yerleşir */
+var NEN=[["bos",/little (is|research|attention)|few (studies|scholars)|less (research|attention|focus)|(research|studies|discussion) (is|are) .*need|remains? (unclear|yet)|not clear|less well understood|problem|limited/],["orn",/example|instance|case in point|studies such as|in one study/],["lit",/according|scholars|literature|(existing|past|previous) (research|studies)|as noted by|author|argue(s)? that$|they (argue|point|claim|suggest)|in the words|in his|studies (find|have|highlight)/],
+["top",/this (article|paper|study) (offers|provides|makes|shows)|our results|implications|conclud|contribution|as i have argued|as this article|further research/],["bulgu",/finding|our (data|sample|participants|research|findings)|data suggest|participants|interviews|results? (is|has|show)|we (find|found|also find|identified)|here we (see|can see|find)|these cases/],["tan",/refers|understood as|in the sense|i use the term|concept of|main feature|we might call|have been called/],
+["yum",/^(perhaps|one might|it (may|might|would)|this (may|might|would)|in some ways|in part|to some)|seem|likely|at least initially|might therefore/],["karsi",/^(but|yet|however|although|despite|even|rather|instead|on the contrary|not (only|just)|this is not|it is not|nor)|either way/],["iliski",/^(while|because|given|due|if|when|where|unlike|similar|like|just as|as with|in (contrast|much|a similar|both)|through|with|without|by)|led? (me )?to|effect|result|consequence|difference|relation/],
+["iddia",/^(i|we) |what (is|requires|matters)|important|key|crucial|critical|clearly|argument|certain|significant|central|only/],["ac",/^(in|over|at|since|today|during|before|towards|there|to|under|across|from)|article|paper|section|history|rise|growth|emergence/],["bag",/^(this|these|such|and|that|it|they|as|for|another|each|also|along|then|thus|hence)/]];
+function niyet(x){if(!x.cat&&!x.move){var en=String(x.p||"").toLowerCase(),h=NEN.find(function(n){return n[1].test(en);});return h?h[0]:"bag";}var mv=String(x.move||"").toLocaleLowerCase("tr"),ro=(x.roles||[]).join(" | ").toLocaleLowerCase("tr"),b="",bs=0;
   NIY.forEach(function(n){var s=(n[1].test(mv)?4:0)+(n[1].test(ro)?2:0)+(NKAT[x.cat]===n[0]?1.5:0);if(s>bs){bs=s;b=n[0];}});return b||"iddia";}
 var NCA=null,NCB=null;
 /* Arşiv canlı bağlı: Bağlam'a yeni ifade gelince burada da kendiliğinden çıkar */
