@@ -6,7 +6,7 @@
 <title>Alev</title>
 <script>
 /* Word paneli eski sürümü önbellekte tutmasın: sürüm farklıysa yeni adresle yeniden yükle */
-var ALEV_VER="76",ALEV_OFF=false;
+var ALEV_VER="77",ALEV_OFF=false;
 (function(){try{fetch("version.txt?t="+Date.now(),{cache:"no-store"}).then(function(r){return r.ok?r.text():"";}).then(function(v){v=String(v||"").trim();
   if(v&&v!==ALEV_VER&&String(location.search).indexOf("v="+encodeURIComponent(v))<0){location.replace(location.pathname+"?v="+encodeURIComponent(v)+"&t="+Date.now());}}).catch(function(){});}catch(e){}})();
 </script>
@@ -769,7 +769,7 @@ var G=(function(){
   var busyAt=0;
   function sync(force){if(busy&&Date.now()-busyAt>45000)busy=false;if(!ok()||busy)return;busyAt=Date.now();if(!force&&Date.now()-lastAt<60000)return;busy=true;lastAt=Date.now();status="☁ Drive'dan kontrol ediliyor…";gbar();
     var ym=function(k){var d=new Date();d.setDate(1);d.setMonth(d.getMonth()-k);return "baglam-zotero-"+d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+".json";};
-    var names=["alev-baglam.json","alev-agac.json","alev-havuz.json",ym(1),ym(0),"alev-baglam-ek.json","alev-baglam-ek2.json","alev-baglam-ek3.json","alev-baglam-ek4.json","alev-baglam-ek5.json","alev-baglam-ek6.json","alev-baglam-ek7.json","alev-baglam-ek8.json","alev-basla.json"],got=0,rep=[];if(force)seen={};
+    var names=["alev-baglam.json","alev-agac.json","alev-havuz.json",ym(1),ym(0),"alev-baglam-ek.json","alev-baglam-ek2.json","alev-baglam-ek3.json","alev-baglam-ek4.json","alev-baglam-ek5.json","alev-baglam-ek6.json","alev-baglam-ek7.json","alev-baglam-ek8.json","alev-baglam-ek9.json","alev-baglam-ek10.json","alev-baglam-ek11.json","alev-baglam-ek12.json","alev-baglam-ek13.json","alev-baglam-ek14.json","alev-basla.json"],got=0,rep=[];if(force)seen={};
     var hm=function(t){return t?new Date(t).toLocaleTimeString("tr-TR",{hour:"2-digit",minute:"2-digit"}):"?";},lab={"alev-baglam.json":"Bağlam","alev-agac.json":"Ağaç","alev-havuz.json":"Havuz"};
     function rerender(){if(got){if(UI.v==="baglam")renderB();if(UI.v==="dal")renderD();if(UI.v==="havuz")renderH();}}
     Promise.all(names.map(function(n){return pull(n).then(function(o){if(/^baglam-zotero/.test(n)){if(o&&o!=="same"&&takeZ(o))got++;return;}if(n==="alev-basla.json"){if(o&&o!=="same"&&takeBX(o)&&(UI.v==="bs"||UI.v==="tp"))(UI.v==="bs"?renderBS:renderTP)();return;}if(/^alev-baglam-ek/.test(n)){if(o&&o!=="same"&&o.info){EK=Object.assign(EK||{},o.info);keep(KEK,EK);applyEk();got++;}return;}if(o===null)rep.push(lab[n]+" yok");else if(o==="same")rep.push(lab[n]+" "+hm(seenAt[n]));else if(take(o,"drive")){got++;rep.push(lab[n]+" "+hm(seenAt[n]));}else rep.push(lab[n]+" okunamadı");},function(e){rep.push(lab[n]+" hata "+(e&&e.code||""));if(e&&(e.code===401||e.code==="net"))throw e;});}))
